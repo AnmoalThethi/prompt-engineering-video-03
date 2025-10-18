@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Director's Cut: An AI Prompting Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            touch-action: manipulation; /* Improves touch responsiveness */
+        }
+        .fade-in {
+            animation: fadeIn 0.8s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .choice-button, .action-button {
+            transition: all 0.2s ease-in-out;
+        }
+        .choice-button:hover, .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .feedback-card-good {
+            border-left: 4px solid #34D399; /* Green-400 */
+        }
+        .feedback-card-bad {
+            border-left: 4px solid #F87171; /* Red-400 */
+        }
+        .feedback-card-neutral {
+             border-left: 4px solid #FBBF24; /* Amber-400 */
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-white flex items-center justify-center min-h-screen p-4">
+
+    <div id="game-container" class="w-full max-w-3xl mx-auto">
+
+        <header class="text-center mb-8 fade-in">
+            <h1 class="text-4xl md:text-5xl font-bold text-sky-400">The Director's Cut</h1>
+            <p class="text-slate-400 mt-2 text-lg">An Interactive Prompting Challenge</p>
+        </header>
+
+        <main id="game-content" class="bg-slate-800 rounded-2xl shadow-2xl p-6 md:p-8">
+            <!-- Game content will be dynamically inserted here -->
+        </main>
+
+        <footer class="text-center mt-6 text-slate-500 text-sm fade-in">
+            Designed by <a href="https://www.linkedin.com/in/anmoal-singh-thethi/" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline">Anmoal Thethi</a>
+        </footer>
+
+    </div>
+
+    <script>
+        const gameContent = document.getElementById('game-content');
+        
+        // --- NEXT STEPS CONTENT ---
+        // This content is appended to the end screens.
+        const nextStepsHTML = `
+            <div class="mt-10 pt-6 border-t border-slate-600 text-left">
+                <h3 class="text-2xl font-bold text-sky-400 mb-4">Continue Your Journey</h3>
+                <p class="text-slate-300 mb-4">Prompt engineering is a creative skill that grows with practice. Here are a few ways to keep learning:</p>
+                <ul class="list-disc list-inside space-y-3 text-slate-300 mb-6">
+                    <li><strong class="text-slate-100">Practice Deliberately:</strong> Take a real-world task from your daily work (like summarizing a document or planning a meeting) and try completing it with an AI. Experiment with different prompt styles to see what works best.</li>
+                    <li><strong class="text-slate-100">Build a Prompt Library:</strong> When you craft a prompt that gives you a great result, save it! Over time, you'll build a personal library of effective prompts you can reuse and adapt.</li>
+                    <li><strong class="text-slate-100">Think in Roles and Formats:</strong> Before writing, always ask: What 'role' should the AI play (e.g., "Act as a marketing expert")? What is the exact 'format' I want (e.g., "a table with three columns", "five bullet points")?</li>
+                </ul>
+                <h4 class="text-xl font-bold text-slate-100 mb-3">High-Value Resources:</h4>
+                <div class="flex flex-col sm:flex-row gap-4">
+                     <a href="https://developers.google.com/machine-learning/resources/prompt-engineering-intro" target="_blank" rel="noopener noreferrer" class="action-button w-full text-center bg-slate-700 hover:bg-sky-700 text-white font-bold py-3 px-4 rounded-lg">Google's Prompting Guide</a>
+                     <a href="https://www.promptingguide.ai/" target="_blank" rel="noopener noreferrer" class="action-button w-full text-center bg-slate-700 hover:bg-sky-700 text-white font-bold py-3 px-4 rounded-lg">Prompting Guide AI</a>
+                </div>
+            </div>
+        `;
+
+        // --- GAME NARRATIVE DATA ---
+        // This object holds all the story branches, choices, and outcomes.
+        const gameData = {
+            introduction: {
+                intro: true,
+                title: "Welcome, Director!",
+                scenario: "You've seen the video on becoming an AI 'director,' and you understand the theory. Now it's time to put your skills to the test in a real-world scenario.",
+                aiTask: "This game will help you practice and reinforce the key lessons. You'll play as a team lead managing a project. At each stage, you'll choose a prompt to give your AI assistant. Your choices will determine if your project succeeds or fails. Read each option carefully and select the one that demonstrates the best prompting technique.",
+                buttonText: "Start Directing",
+                next: 'start'
+            },
+            start: {
+                scenario: "You're the Team Lead for 'Project Nexus.' The project has just started, and you need to get the non-technical stakeholders up to speed. You have a dense, 50-page technical specification document.",
+                aiTask: "Your AI assistant is ready. How do you ask it to summarize the document for the stakeholders?",
+                choices: [
+                    {
+                        prompt: "Summarize this report.",
+                        response: "The AI produces a long, five-paragraph summary filled with technical terms like 'asynchronous data streams' and 'microservice architecture.' It's accurate, but completely unintelligible to your audience.",
+                        feedback: "This prompt was too vague. The AI didn't know the audience or the required format, leading to a useless, jargon-filled output.",
+                        feedbackType: 'bad',
+                        next: 'scenario_stakeholders_confused'
+                    },
+                    {
+                        prompt: "Summarize the attached report for a non-technical audience.",
+                        response: "The AI provides a decent, one-page summary. It avoids the worst of the jargon, but it's still a bit dry and lacks clear action points. The stakeholders find it 'okay' but aren't energized.",
+                        feedback: "Better! Providing the audience was a good step, but you could have been more specific about the desired tone and format to make it more impactful.",
+                        feedbackType: 'neutral',
+                        next: 'scenario_client_questions'
+                    },
+                    {
+                        prompt: "Act as a senior project manager. Summarize the key business implications from the attached 50-page technical report into 5 concise bullet points. The audience is non-technical executives. Focus on required actions and potential ROI. Avoid all technical jargon.",
+                        response: "The AI delivers five crystal-clear bullet points. Each one explains a business benefit, the required action, and the expected outcome. The stakeholders are impressed and give your project their full support.",
+                        feedback: "Excellent! You gave the AI a role, context, a specific format, and constraints. This is a masterclass in prompt engineering, leading to a perfect result.",
+                        feedbackType: 'good',
+                        next: 'scenario_project_ahead'
+                    }
+                ]
+            },
+            scenario_stakeholders_confused: {
+                scenario: "Your vague summary created chaos. The stakeholders are now bombarding you with confused emails, and a key sponsor is threatening to pull funding. The project is already behind schedule.",
+                aiTask: "You need to draft a clear, reassuring email to the main sponsor. What do you ask the AI to do?",
+                choices: [
+                    {
+                        prompt: "Write an apology email.",
+                        response: "The AI drafts a very generic apology that sounds robotic and doesn't address the specific concerns. It makes you look incompetent.",
+                        feedback: "This is a classic vague prompt. The AI lacks the context of the situation, the sponsor's specific concerns, and the desired tone of confident leadership.",
+                        feedbackType: 'bad',
+                        next: 'end_fail'
+                    },
+                    {
+                        prompt: "Draft a professional email to a project sponsor. Explain that the previous summary was too technical. Reassure them the project is on track and promise a better summary is coming.",
+                        response: "The AI generates a solid, professional email. It addresses the issue, takes responsibility, and sets clear expectations. The sponsor is appeased, but valuable time has been lost.",
+                        feedback: "Good recovery. Providing specific points to cover helped the AI create a relevant response. The project is saved, but the initial misstep cost you momentum.",
+                        feedbackType: 'neutral',
+                        next: 'end_okay'
+                    }
+                ]
+            },
+            scenario_client_questions: {
+                scenario: "The project is moving along, but a major client has emailed with some tough questions about the timeline, expressing concern about a potential delay they heard about through the grapevine.",
+                aiTask: "You need to draft a careful and strategic response. How do you prompt your AI?",
+                choices: [
+                    {
+                        prompt: "Reply to this client email and tell them not to worry.",
+                        response: "The AI writes a short, dismissive email that says, 'Don't worry, everything is fine.' The client is offended by the lack of detail and escalates their complaint.",
+                        feedback: "This prompt gave the AI no substance to work with. It didn't understand the client's specific concerns or the need for a detailed, reassuring tone.",
+                        feedbackType: 'bad',
+                        next: 'scenario_stakeholders_confused' // This bad choice leads to the other problem branch
+                    },
+                    {
+                        prompt: "Analyze the attached client email. Draft a reassuring but professional reply. Acknowledge their concern about the timeline, confirm our current target delivery date, and briefly outline the 3 key steps we are taking to mitigate any potential risks. Maintain a confident and positive tone.",
+                        response: "The AI produces a perfectly crafted email. It's empathetic, transparent, and strategic, turning a moment of concern into a confidence-building opportunity. The client is impressed.",
+                        feedback: "Perfect. You instructed the AI to analyze and then act, providing a clear structure (3 key steps) and a specific tone. This is how you use AI for strategic communication.",
+                        feedbackType: 'good',
+                        next: 'scenario_project_ahead' // This good choice puts you on the success path
+                    }
+                ]
+            },
+            scenario_project_ahead: {
+                scenario: "Thanks to your excellent direction, Project Nexus is ahead of schedule! The team has momentum, and you have an opportunity to propose an innovative 'stretch goal' to deliver even more value.",
+                aiTask: "You want the AI to help you brainstorm some creative ideas to pitch to the team. What's your prompt?",
+                choices: [
+                    {
+                        prompt: "Give me some stretch goals.",
+                        response: "The AI lists generic goals like 'Finish 10% faster' and 'Improve quality.' The ideas are uninspired and don't excite the team.",
+                        feedback: "This prompt lacked the creative spark and context. The AI fell back on generic business clichés because it wasn't given any creative constraints or goals.",
+                        feedbackType: 'neutral',
+                        next: 'end_okay'
+                    },
+                    {
+                        prompt: "We are developing a customer support chatbot ('Project Nexus'). We are ahead of schedule. Brainstorm 3 innovative 'stretch goals' that could surprise and delight our users. For each goal, provide a name, a one-sentence description, and a potential benefit. Think outside the box, focusing on user experience.",
+                        response: "The AI generates three fantastic ideas: 'The Empathy Engine' (analyzes user sentiment to tailor responses), 'Proactive Assist' (offers help before the user asks), and 'Instant Onboarding' (a guided video tour generated on the fly). The team loves the ideas.",
+                        feedback: "Outstanding. You provided deep context, specified the exact format and number of ideas, and gave it a creative direction ('surprise and delight'). This led to a highly valuable and actionable output.",
+                        feedbackType: 'good',
+                        next: 'end_success'
+                    }
+                ]
+            },
+            end_fail: {
+                final: true,
+                title: "Project Stalled",
+                message: "The project has stalled due to persistent communication breakdowns. The stakeholders have lost confidence, and the team is demotivated. Your journey as a director ends here.",
+                feedback: "Reflect on how clearer, more specific instructions at the beginning could have prevented these issues. A director's vision is only as good as their ability to communicate it.",
+                feedbackType: 'bad'
+            },
+            end_okay: {
+                final: true,
+                title: "Project Completed",
+                message: "You successfully completed Project Nexus, but it was a bumpy ride. There were moments of confusion and rework that could have been avoided.",
+                feedback: "Your prompts were good, but not always great. Strive for more specificity, context, and clarity in your instructions to turn a good outcome into an amazing one.",
+                feedbackType: 'neutral'
+            },
+            end_success: {
+                final: true,
+                title: "Resounding Success!",
+                message: "Congratulations, Director! Your clear, specific, and strategic guidance led Project Nexus to a phenomenal success. The client is thrilled and the team feels accomplished.",
+                feedback: "You have mastered the art of AI collaboration. By treating the AI as a capable partner and providing excellent direction, you unlocked its full potential and achieved an outstanding result.",
+                feedbackType: 'good'
+            }
+        };
+
+        let currentScene = 'introduction';
+
+        function renderScene() {
+            const scene = gameData[currentScene];
+            let choicesHTML = '';
+
+            if (scene.intro) {
+                gameContent.innerHTML = `
+                    <div class="text-center fade-in">
+                        <h2 class="text-3xl font-bold mb-4 text-amber-300">${scene.title}</h2>
+                        <p class="text-slate-300 text-lg mb-4">${scene.scenario}</p>
+                        <p class="text-slate-300 text-lg mb-8 bg-slate-700 p-4 rounded-lg">${scene.aiTask}</p>
+                        <button onclick="changeScene('${scene.next}')" class="action-button bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 px-8 rounded-lg text-lg">${scene.buttonText}</button>
+                    </div>
+                `;
+                return;
+            }
+
+            if (scene.final) {
+                const feedbackClass = `feedback-card-${scene.feedbackType}`;
+                gameContent.innerHTML = `
+                    <div class="text-center fade-in">
+                        <h2 class="text-3xl font-bold mb-4 ${scene.feedbackType === 'good' ? 'text-green-400' : scene.feedbackType === 'bad' ? 'text-red-400' : 'text-amber-400'}">${scene.title}</h2>
+                        <p class="text-slate-300 text-lg mb-6">${scene.message}</p>
+                        <div class="bg-slate-700 p-4 rounded-lg text-left ${feedbackClass} mb-6">
+                            <h3 class="font-bold text-slate-100 mb-2">Director's Debrief:</h3>
+                            <p class="text-slate-300">${scene.feedback}</p>
+                        </div>
+                        <button onclick="restartGame()" class="action-button bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 px-6 rounded-lg">Play Again</button>
+                        ${nextStepsHTML}
+                    </div>
+                `;
+                return;
+            }
+            
+            scene.choices.forEach((choice, index) => {
+                choicesHTML += `
+                    <button onclick="makeChoice(${index})" class="choice-button w-full bg-slate-700 hover:bg-sky-700 text-left p-4 my-2 rounded-lg shadow-md">
+                        <p class="font-mono text-sm text-sky-300">/prompt</p>
+                        <p class="text-slate-200">${choice.prompt}</p>
+                    </button>
+                `;
+            });
+
+            gameContent.innerHTML = `
+                <div class="fade-in">
+                    <div id="narrative" class="mb-6">
+                        <p class="text-slate-300 leading-relaxed mb-4">${scene.scenario}</p>
+                        <p class="font-semibold text-slate-100">${scene.aiTask}</p>
+                    </div>
+                    <div id="choices">${choicesHTML}</div>
+                </div>
+            `;
+        }
+
+        function makeChoice(choiceIndex) {
+            const scene = gameData[currentScene];
+            const choice = scene.choices[choiceIndex];
+            const feedbackClass = `feedback-card-${choice.feedbackType}`;
+
+            gameContent.innerHTML = `
+                <div class="fade-in">
+                    <div class="mb-6">
+                        <h3 class="font-bold text-slate-100 mb-2">Your Prompt:</h3>
+                        <div class="bg-slate-900 p-3 rounded-md font-mono text-sm text-slate-300">${choice.prompt}</div>
+                    </div>
+                    <div class="mb-6">
+                        <h3 class="font-bold text-slate-100 mb-2">AI Response:</h3>
+                        <p class="text-slate-300 bg-slate-700 p-3 rounded-md">${choice.response}</p>
+                    </div>
+                    <div class="bg-slate-700 p-4 rounded-lg ${feedbackClass}">
+                        <h3 class="font-bold text-slate-100 mb-2">Director's Feedback:</h3>
+                        <p class="text-slate-300">${choice.feedback}</p>
+                    </div>
+                    <div class="text-center mt-6">
+                        <button onclick="changeScene('${choice.next}')" class="action-button bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 px-8 rounded-lg">Continue</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function changeScene(nextScene) {
+            currentScene = nextScene;
+            renderScene();
+        }
+
+        function restartGame() {
+            changeScene('introduction');
+        }
+
+        // Initial render
+        window.onload = renderScene;
+    </script>
+</body>
+</html>
+
+
